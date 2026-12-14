@@ -1,0 +1,13 @@
+{
+  "ciclos": [
+    "Cycle_1",
+    "Cycle_2",
+    "Cycle_3",
+    "Cycle_4",
+    "Cycle_5"
+  ],
+  "cuadros_entrenamiento": 8385,
+  "cuadros_validacion": 687,
+  "epocas": 14,
+  "mejor_perdida_validacion": 0.037579258174528375
+}

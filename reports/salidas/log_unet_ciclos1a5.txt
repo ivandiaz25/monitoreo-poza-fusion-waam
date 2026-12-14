@@ -1,0 +1,15 @@
+entrenamiento: 8385 cuadros | validación: 687 cuadros (videos [np.int64(18), np.int64(69)])
+{'epoca': 1, 'perdida_entrenamiento': 0.3017019540185237, 'perdida_validacion': 0.13203234608343423, 'lr': 0.001, 'segundos': 278}
+{'epoca': 2, 'perdida_entrenamiento': 0.06304312795969366, 'perdida_validacion': 0.1064404033590786, 'lr': 0.001, 'segundos': 269}
+{'epoca': 3, 'perdida_entrenamiento': 0.045081136719757366, 'perdida_validacion': 0.10600959048694572, 'lr': 0.001, 'segundos': 275}
+{'epoca': 4, 'perdida_entrenamiento': 0.03966059650557528, 'perdida_validacion': 0.11657367887455303, 'lr': 0.001, 'segundos': 274}
+{'epoca': 5, 'perdida_entrenamiento': 0.0368630044901644, 'perdida_validacion': 0.07032340224913634, 'lr': 0.001, 'segundos': 277}
+{'epoca': 6, 'perdida_entrenamiento': 0.034476993317566526, 'perdida_validacion': 0.08718138377912873, 'lr': 0.001, 'segundos': 276}
+{'epoca': 7, 'perdida_entrenamiento': 0.03317652693914093, 'perdida_validacion': 0.12111163026554268, 'lr': 0.001, 'segundos': 281}
+{'epoca': 8, 'perdida_entrenamiento': 0.03274259783100081, 'perdida_validacion': 0.06764340795457276, 'lr': 0.001, 'segundos': 280}
+{'epoca': 9, 'perdida_entrenamiento': 0.03125556756365504, 'perdida_validacion': 0.046998237439985706, 'lr': 0.001, 'segundos': 286}
+{'epoca': 10, 'perdida_entrenamiento': 0.030916081538836238, 'perdida_validacion': 0.0629518240082906, 'lr': 0.001, 'segundos': 282}
+{'epoca': 11, 'perdida_entrenamiento': 0.029885754344686297, 'perdida_validacion': 0.04500673920610239, 'lr': 0.001, 'segundos': 279}
+{'epoca': 12, 'perdida_entrenamiento': 0.029797712227201643, 'perdida_validacion': 0.04271813773236941, 'lr': 0.001, 'segundos': 283}
+{'epoca': 13, 'perdida_entrenamiento': 0.02987236146040204, 'perdida_validacion': 0.044679270973198626, 'lr': 0.001, 'segundos': 288}
+{'epoca': 14, 'perdida_entrenamiento': 0.028113611184686194, 'perdida_validacion': 0.037579258174528375, 'lr': 0.001, 'segundos': 283}

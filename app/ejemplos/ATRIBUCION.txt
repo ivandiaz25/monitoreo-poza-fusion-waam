@@ -1,0 +1,5 @@
+Las imágenes de esta carpeta son cuadros del conjunto de datos WAAM-ViD:
+Kim, K. W. et al. (2025). WAAM-ViD: towards universal vision-based monitoring for wire arc additive
+manufacturing. Frontiers in Manufacturing Technology, 5. https://doi.org/10.3389/fmtec.2025.1676365
+Datos: Universidad de Cranfield, https://doi.org/10.57996/cran.ceres-2763 (licencia CC BY-NC-ND 4.0).
+Se incluyen sin modificar su contenido, solo reducidas de tamaño, para uso no comercial con fines de demostración.

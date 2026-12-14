@@ -1,0 +1,25 @@
+metodo,video,montaje,camara,montaje_nuevo,dice
+Umbral clásico (Otsu),25,3,pasiva HDR (Xiris),False,44.38
+Umbral clásico (Otsu),110,11,láser activa (Cavitar),True,1.78
+Umbral clásico (Otsu),45,5,pasiva HDR (Xiris),False,35.76
+Umbral clásico (Otsu),35,4,pasiva HDR (Xiris),False,25.1
+Umbral clásico (Otsu),100,10,láser activa (Cavitar),True,2.28
+Umbral clásico (Otsu),90,9,láser activa (Cavitar),False,2.39
+Umbral clásico (Otsu),15,2,pasiva HDR (Xiris),False,41.42
+Umbral clásico (Otsu),5,1,pasiva HDR (Xiris),False,29.38
+DeepLabv3-ResNet50 (artículo),25,3,pasiva HDR (Xiris),False,95.03
+DeepLabv3-ResNet50 (artículo),110,11,láser activa (Cavitar),True,90.34
+DeepLabv3-ResNet50 (artículo),45,5,pasiva HDR (Xiris),False,96.61
+DeepLabv3-ResNet50 (artículo),35,4,pasiva HDR (Xiris),False,95.05
+DeepLabv3-ResNet50 (artículo),100,10,láser activa (Cavitar),True,85.0
+DeepLabv3-ResNet50 (artículo),90,9,láser activa (Cavitar),False,91.06
+DeepLabv3-ResNet50 (artículo),15,2,pasiva HDR (Xiris),False,96.17
+DeepLabv3-ResNet50 (artículo),5,1,pasiva HDR (Xiris),False,96.63
+U-Net liviana (este proyecto),25,3,pasiva HDR (Xiris),False,93.52
+U-Net liviana (este proyecto),110,11,láser activa (Cavitar),True,76.94
+U-Net liviana (este proyecto),45,5,pasiva HDR (Xiris),False,96.31
+U-Net liviana (este proyecto),35,4,pasiva HDR (Xiris),False,95.35
+U-Net liviana (este proyecto),100,10,láser activa (Cavitar),True,74.54
+U-Net liviana (este proyecto),90,9,láser activa (Cavitar),False,87.17
+U-Net liviana (este proyecto),15,2,pasiva HDR (Xiris),False,95.55
+U-Net liviana (este proyecto),5,1,pasiva HDR (Xiris),False,95.53

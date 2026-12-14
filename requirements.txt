@@ -1,0 +1,8 @@
+# Dependencias de la app (Streamlit Community Cloud usa este archivo)
+streamlit==1.68.0
+onnxruntime==1.29.0
+opencv-python-headless>=4.10
+numpy==2.5.3
+scipy==1.18.1
+pandas==3.0.5
+plotly==7.2.0
