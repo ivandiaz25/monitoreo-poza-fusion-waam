@@ -1,0 +1,17 @@
+{
+  "ciclos": [
+    "Cycle_1",
+    "Cycle_2",
+    "Cycle_3",
+    "Cycle_4",
+    "Cycle_5",
+    "Pseudo"
+  ],
+  "inicio": "models/unet_ciclos1a5.pt",
+  "lr": 0.0003,
+  "aumento_fuerte": true,
+  "cuadros_entrenamiento": 13141,
+  "cuadros_validacion": 687,
+  "epocas": 8,
+  "mejor_perdida_validacion": 0.03329818597093246
+}

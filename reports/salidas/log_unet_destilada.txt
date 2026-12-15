@@ -1,0 +1,9 @@
+entrenamiento: 13141 cuadros | validación: 687 cuadros (videos [np.int64(18), np.int64(69)])
+{'epoca': 1, 'perdida_entrenamiento': 0.06271146104447589, 'perdida_validacion': 0.04143186917818616, 'lr': 0.0003, 'segundos': 434}
+{'epoca': 2, 'perdida_entrenamiento': 0.05011642035482571, 'perdida_validacion': 0.03873808601711168, 'lr': 0.0003, 'segundos': 418}
+{'epoca': 3, 'perdida_entrenamiento': 0.04625063080762612, 'perdida_validacion': 0.038686084641032514, 'lr': 0.0003, 'segundos': 476}
+{'epoca': 4, 'perdida_entrenamiento': 0.045100814323695365, 'perdida_validacion': 0.0366850696948765, 'lr': 0.0003, 'segundos': 423}
+{'epoca': 5, 'perdida_entrenamiento': 0.04398155178144193, 'perdida_validacion': 0.0368446132555886, 'lr': 0.0003, 'segundos': 415}
+{'epoca': 6, 'perdida_entrenamiento': 0.042323147426569216, 'perdida_validacion': 0.037388615695193, 'lr': 0.0003, 'segundos': 409}
+{'epoca': 7, 'perdida_entrenamiento': 0.04182567450827063, 'perdida_validacion': 0.034987314277514274, 'lr': 0.0003, 'segundos': 409}
+{'epoca': 8, 'perdida_entrenamiento': 0.04092870112258973, 'perdida_validacion': 0.03329818597093246, 'lr': 0.0003, 'segundos': 406}

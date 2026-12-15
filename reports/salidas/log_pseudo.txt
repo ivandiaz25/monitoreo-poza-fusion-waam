@@ -1,0 +1,7 @@
+0/2400
+400/2400
+800/2400
+1200/2400
+1600/2400
+2000/2400
+aceptados 2400 de 2400 cuadros; montajes cubiertos: [np.int64(1), np.int64(2), np.int64(3), np.int64(4), np.int64(5), np.int64(6), np.int64(7), np.int64(8), np.int64(9), np.int64(10), np.int64(11)]

@@ -15,11 +15,19 @@ DeepLabv3-ResNet50 (artículo),100,10,láser activa (Cavitar),True,85.0
 DeepLabv3-ResNet50 (artículo),90,9,láser activa (Cavitar),False,91.06
 DeepLabv3-ResNet50 (artículo),15,2,pasiva HDR (Xiris),False,96.17
 DeepLabv3-ResNet50 (artículo),5,1,pasiva HDR (Xiris),False,96.63
-U-Net liviana (este proyecto),25,3,pasiva HDR (Xiris),False,93.52
-U-Net liviana (este proyecto),110,11,láser activa (Cavitar),True,76.94
-U-Net liviana (este proyecto),45,5,pasiva HDR (Xiris),False,96.31
-U-Net liviana (este proyecto),35,4,pasiva HDR (Xiris),False,95.35
-U-Net liviana (este proyecto),100,10,láser activa (Cavitar),True,74.54
-U-Net liviana (este proyecto),90,9,láser activa (Cavitar),False,87.17
-U-Net liviana (este proyecto),15,2,pasiva HDR (Xiris),False,95.55
-U-Net liviana (este proyecto),5,1,pasiva HDR (Xiris),False,95.53
+"U-Net, solo etiquetas manuales",25,3,pasiva HDR (Xiris),False,93.52
+"U-Net, solo etiquetas manuales",110,11,láser activa (Cavitar),True,76.94
+"U-Net, solo etiquetas manuales",45,5,pasiva HDR (Xiris),False,96.31
+"U-Net, solo etiquetas manuales",35,4,pasiva HDR (Xiris),False,95.35
+"U-Net, solo etiquetas manuales",100,10,láser activa (Cavitar),True,74.54
+"U-Net, solo etiquetas manuales",90,9,láser activa (Cavitar),False,87.17
+"U-Net, solo etiquetas manuales",15,2,pasiva HDR (Xiris),False,95.55
+"U-Net, solo etiquetas manuales",5,1,pasiva HDR (Xiris),False,95.53
+U-Net con destilación (final),25,3,pasiva HDR (Xiris),False,93.84
+U-Net con destilación (final),110,11,láser activa (Cavitar),True,92.11
+U-Net con destilación (final),45,5,pasiva HDR (Xiris),False,96.87
+U-Net con destilación (final),35,4,pasiva HDR (Xiris),False,95.53
+U-Net con destilación (final),100,10,láser activa (Cavitar),True,88.54
+U-Net con destilación (final),90,9,láser activa (Cavitar),False,91.76
+U-Net con destilación (final),15,2,pasiva HDR (Xiris),False,96.15
+U-Net con destilación (final),5,1,pasiva HDR (Xiris),False,96.71

@@ -1,5 +1,12 @@
-"""Figuras del informe.  Uso:  python -m src.figuras"""
+"""Figuras del informe, una por paso del análisis.  Uso:  python -m src.figuras  (después de src.evaluar)
+
+01 Exploración: cómo se ve cada montaje de cámara.
+02 Descriptivo: cuántas etiquetas manuales tiene cada montaje y cuánto cambia el brillo.
+03 Modelo: Dice en montajes con y sin etiquetas manuales para los cuatro métodos.
+04 Decisión: lo que entrega la red final (contorno sobre la imagen) y su velocidad.
+"""
 import json
+import zipfile
 
 import cv2
 import matplotlib.pyplot as plt
@@ -7,103 +14,148 @@ import numpy as np
 import pandas as pd
 import torch
 
-from .config import FIG, MODELS, OUT
+from .config import CAMARA, DATA, FIG, MODELS, OUT, montaje_de
 from .datos import leer_parte
-from .evaluar import post_proceso, predecir_deeplab, predecir_unet
-from .modelos import UNetLigera, deeplab_articulo
+from .evaluar import post_proceso, predecir_unet
+from .modelos import UNetLigera
 
-BLUE, ORANGE, AQUA = "#257de0", "#f47230", "#00b894"
-INK, INK2, GRID = "#191919", "#666666", "#e6e6e6"
-COLOR = {"Umbral clásico (Otsu)": AQUA, "DeepLabv3-ResNet50 (artículo)": ORANGE, "U-Net liviana (este proyecto)": BLUE}
+AZUL, NARANJA, AQUA, GRIS = "#257de0", "#f47230", "#00b894", "#9aa5b1"
+TINTA, TINTA2, GRILLA = "#191919", "#666666", "#e6e6e6"
+COLOR = {"Umbral clásico (Otsu)": AQUA, "DeepLabv3-ResNet50 (artículo)": NARANJA,
+         "U-Net, solo etiquetas manuales": GRIS, "U-Net con destilación (final)": AZUL}
+CORTO = {"pasiva HDR (Xiris)": "cámara pasiva", "láser activa (Cavitar)": "cámara con láser"}
 
 
 def estilo():
     plt.rcParams.update({
         "figure.dpi": 150, "savefig.dpi": 150, "font.size": 10, "font.family": "DejaVu Sans",
-        "axes.edgecolor": GRID, "axes.labelcolor": INK2, "axes.titlesize": 11, "axes.titleweight": "bold",
-        "axes.titlecolor": INK, "axes.titlelocation": "left", "axes.spines.top": False,
-        "axes.spines.right": False, "axes.grid": True, "grid.color": GRID, "grid.linewidth": 0.6,
-        "xtick.color": INK2, "ytick.color": INK2, "legend.frameon": False})
+        "axes.edgecolor": GRILLA, "axes.labelcolor": TINTA2, "axes.titlesize": 11, "axes.titleweight": "bold",
+        "axes.titlecolor": TINTA, "axes.titlelocation": "left", "axes.spines.top": False,
+        "axes.spines.right": False, "axes.grid": True, "grid.color": GRILLA, "grid.linewidth": 0.6,
+        "xtick.color": TINTA2, "ytick.color": TINTA2, "legend.frameon": False})
 
 
-def fig_comparacion(res):
-    nombres = list(res)
-    fig, axes = plt.subplots(1, 2, figsize=(10, 3.6))
-    for ax, clave, titulo, fmt in ((axes[0], "dice_mediana", "Dice mediano (%)", "{:.1f}"),
-                                   (axes[1], "ms_por_cuadro", "Milisegundos por cuadro en CPU", "{:.1f}")):
-        vals = [res[n][clave] for n in nombres]
-        bars = ax.barh(nombres, vals, color=[COLOR[n] for n in nombres], height=0.55)
-        for b, v in zip(bars, vals):
-            ax.text(v * 1.01, b.get_y() + b.get_height() / 2, fmt.format(v).replace(".", ","), va="center", fontsize=9, color=INK)
-        ax.set_title(titulo); ax.grid(axis="y", visible=False); ax.invert_yaxis()
-        ax.set_xlim(0, max(vals) * 1.18)
-    axes[1].set_yticklabels([])
-    fig.text(0.01, 0.01, "1.650 cuadros de prueba de 8 videos no usados en el entrenamiento. CPU de 2 núcleos, un cuadro a la vez.",
-             fontsize=8, color=INK2)
-    fig.tight_layout(rect=(0, 0.05, 1, 1)); fig.savefig(FIG / "comparacion_metodos.png"); plt.close(fig)
+def titulo(fig, texto):
+    fig.suptitle(texto, x=0.01, ha="left", fontsize=12, fontweight="bold", color=TINTA)
 
 
-def fig_por_video():
-    d = pd.read_csv(OUT / "dice_por_video.csv")
-    vids = sorted(d.video.unique()); nombres = list(COLOR)
-    x = np.arange(len(vids)); w = 0.27
-    fig, ax = plt.subplots(figsize=(10, 3.8))
+def cuadros_sin_anotar():
+    """Un cuadro representativo (el del medio del video) por montaje, más el brillo de todos los cuadros."""
+    z = zipfile.ZipFile(DATA / "cuadros_sin_anotar.zip")
+    nombres = sorted(n for n in z.namelist() if n.endswith(".jpg"))
+    filas = []
+    for n in nombres:
+        v = int(n[1:4])
+        im = cv2.imdecode(np.frombuffer(z.read(n), np.uint8), cv2.IMREAD_GRAYSCALE)
+        filas.append(dict(nombre=n, video=v, montaje=montaje_de(v), camara=CAMARA[v], brillo=float(im.mean())))
+    return z, pd.DataFrame(filas)
+
+
+def fig_exploracion(z, d):
+    fig, axes = plt.subplots(3, 4, figsize=(11, 6.6))
+    for ax, m in zip(axes.ravel(), range(1, 13)):
+        ax.set_xticks([]); ax.set_yticks([]); ax.grid(False)
+        for s in ax.spines.values():
+            s.set_visible(False)
+        if m > 11:
+            ax.text(0, 0.5, "Videos de deposición de acero\n(WAAM-ViD, Universidad de Cranfield).\n"
+                    "Los cuadros se muestran sin\nprocesar, como los entrega la cámara.",
+                    fontsize=8.5, color=TINTA2, va="center", transform=ax.transAxes)
+            continue
+        g = d[d.montaje == m]
+        n = g.nombre.iloc[len(g) // 2]
+        im = cv2.imdecode(np.frombuffer(z.read(n), np.uint8), cv2.IMREAD_GRAYSCALE)
+        ax.imshow(im, cmap="gray", vmin=0, vmax=255)
+        ax.set_title(f"Montaje {m} · {CORTO[g.camara.iloc[0]]}", fontsize=9, loc="left", fontweight="normal")
+    titulo(fig, "Once montajes y dos cámaras: la misma poza se ve muy distinta de un video a otro")
+    fig.tight_layout(rect=(0, 0, 1, 0.95)); fig.savefig(FIG / "01_exploracion_montajes.png"); plt.close(fig)
+
+
+def fig_descriptivo(d):
+    etiq = pd.concat([leer_parte(f"Cycle_{c}")[2] for c in range(1, 6)])
+    etiq = etiq[~etiq.video.isin([18, 69])]                        # los de validación no entrenan
+    por_m = etiq.groupby("montaje").size().reindex(range(1, 12), fill_value=0)
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(11, 3.8))
+    col = [AZUL if por_m[m] > 0 else NARANJA for m in por_m.index]
+    a1.bar(por_m.index, por_m.values, color=col, width=0.65)
+    for m, v in por_m.items():
+        a1.text(m, v + 40, "0" if v == 0 else f"{v:,}".replace(",", "."), ha="center", fontsize=8,
+                color=NARANJA if v == 0 else TINTA)
+    a1.set_xticks(range(1, 12)); a1.set_xlabel("Montaje"); a1.set_ylabel("Cuadros con anotación manual")
+    a1.set_title("Etiquetas manuales por montaje (entrenamiento)", fontsize=10); a1.grid(axis="x", visible=False)
+    a1.yaxis.set_major_formatter(lambda x, _: f"{x:,.0f}".replace(",", "."))
+    datos = [d[d.montaje == m].brillo for m in range(1, 12)]
+    bp = a2.boxplot(datos, positions=range(1, 12), widths=0.6, patch_artist=True, showfliers=False)
+    for caja, m in zip(bp["boxes"], range(1, 12)):
+        caja.set_facecolor(AZUL if m <= 8 else AQUA); caja.set_edgecolor("white")
+    for k in ("medians",):
+        for l in bp[k]:
+            l.set_color(TINTA)
+    for k in ("whiskers", "caps"):
+        for l in bp[k]:
+            l.set_color(TINTA2)
+    a2.set_xticks(range(1, 12)); a2.set_xlabel("Montaje"); a2.set_ylabel("Brillo medio del cuadro (0-255)")
+    a2.set_title("Brillo de los cuadros por montaje", fontsize=10)
+    a2.grid(axis="x", visible=False)
+    fig.text(0.53, 0.01, "Azul: cámara pasiva. Verde: cámara con láser. 24 cuadros por video, 100 videos.",
+             fontsize=7.5, color=TINTA2)
+    sin = [m for m, v in por_m.items() if v == 0]
+    titulo(fig, f"Los montajes {', '.join(map(str, sin[:-1]))} y {sin[-1]} no tienen ninguna etiqueta manual")
+    fig.tight_layout(rect=(0, 0.03, 1, 0.93)); fig.savefig(FIG / "02_descriptivo_etiquetas_brillo.png"); plt.close(fig)
+
+
+def fig_modelo(res):
+    nombres = list(COLOR)
+    grupos = [("dice_mediana_montajes_vistos", "Montajes con etiquetas manuales\n(videos 5, 15, 25, 35, 45 y 90)"),
+              ("dice_mediana_montajes_nuevos", "Montajes sin etiquetas manuales\n(videos 100 y 110)")]
+    x = np.arange(len(grupos)); w = 0.2
+    fig, ax = plt.subplots(figsize=(9, 4))
     for i, n in enumerate(nombres):
-        v = d[d.metodo == n].set_index("video").loc[vids, "dice"]
-        ax.bar(x + (i - 1) * w, v, width=w - 0.03, color=COLOR[n], label=n)
-    nuevos = d.drop_duplicates("video").set_index("video").loc[vids, "montaje_nuevo"].to_numpy()
-    etiquetas = [f"Video {v}\n{'montaje nuevo' if nu else 'montaje visto'}" for v, nu in zip(vids, nuevos)]
-    ax.set_xticks(x, etiquetas, fontsize=8)
-    ax.axvline(4.5, color=INK2, lw=0.8, ls=":")
-    ax.text(2, 103, "Cámara pasiva HDR", ha="center", fontsize=9, color=INK2)
-    ax.text(6, 103, "Cámara con láser", ha="center", fontsize=9, color=INK2)
-    ax.set_ylim(0, 110); ax.set_ylabel("Dice mediano (%)")
-    ax.set_title("Desempeño por video de prueba", pad=28); ax.grid(axis="x", visible=False)
-    ax.legend(loc="lower left", bbox_to_anchor=(0, 1.0), fontsize=8.5, ncol=3)
-    fig.tight_layout(); fig.savefig(FIG / "dice_por_video.png"); plt.close(fig)
+        vals = [res[n][g] for g, _ in grupos]
+        b = ax.bar(x + (i - 1.5) * w, vals, width=w - 0.02, color=COLOR[n], label=n)
+        for r, v in zip(b, vals):
+            ax.text(r.get_x() + r.get_width() / 2, v + 1.2, f"{v:.0f}", ha="center", fontsize=8.5, color=TINTA)
+    ax.set_xticks(x, [t for _, t in grupos]); ax.set_ylim(0, 108); ax.set_ylabel("Dice mediano (%)")
+    ax.grid(axis="x", visible=False)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=2, fontsize=8.5)
+    f, o = res["U-Net con destilación (final)"], res["U-Net, solo etiquetas manuales"]
+    titulo(fig, f"Con la destilación, la red pasa de {o['dice_mediana_montajes_nuevos']:.0f} a "
+                f"{f['dice_mediana_montajes_nuevos']:.0f} de Dice en los montajes sin etiquetas")
+    fig.tight_layout(rect=(0, 0, 1, 0.94)); fig.savefig(FIG / "03_modelo_comparacion.png"); plt.close(fig)
 
 
-def fig_curva():
-    c = pd.read_csv(OUT / "curva_unet_ciclos1a5.csv")
-    fig, ax = plt.subplots(figsize=(7, 3.4))
-    ax.plot(c.epoca, c.perdida_entrenamiento, color=BLUE, lw=2, marker="o", ms=4)
-    ax.plot(c.epoca, c.perdida_validacion, color=ORANGE, lw=2, marker="o", ms=4)
-    ax.legend(["Entrenamiento", "Validación (2 videos reservados)"], loc="upper right")
-    ax.set_xticks(c.epoca); ax.set_xlim(0.5, c.epoca.max() + 0.5); ax.set_xlabel("Época"); ax.set_ylabel("Pérdida Dice + BCE")
-    ax.set_title("Curva de entrenamiento de la U-Net liviana")
-    fig.tight_layout(); fig.savefig(FIG / "curva_entrenamiento.png"); plt.close(fig)
-
-
-def fig_ejemplos():
+def fig_decision(res):
     imgs, gts, idx = leer_parte("Test", 256, 320)
     ev = pd.read_csv(OUT / "evaluacion_por_cuadro.csv")
-    u = ev[ev.metodo == "U-Net liviana (este proyecto)"].set_index("clave")
-    elegidos = []
-    for v in (25, 90, 110):          # pasiva / láser con montaje visto / láser con montaje nuevo
+    u = ev[ev.metodo == "U-Net con destilación (final)"].set_index("clave")
+    unet = UNetLigera(); unet.load_state_dict(torch.load(MODELS / "unet_destilada.pt", map_location="cpu")); unet.eval()
+    fig, axes = plt.subplots(1, 3, figsize=(11, 3.4))
+    for ax, v in zip(axes, (25, 90, 110)):
         cand = u[(u.video == v) & (u.area_px_real > 2000)]
-        elegidos.append(cand.dice.sub(cand.dice.median()).abs().idxmin())   # cuadro típico, no el mejor
-    unet = UNetLigera(); unet.load_state_dict(torch.load(MODELS / "unet_ciclos1a5.pt", map_location="cpu")); unet.eval()
-    deeplab = deeplab_articulo(MODELS.parent / "data" / "semantic_segmentation.pth")
-    fig, axes = plt.subplots(3, 4, figsize=(11, 7))
-    for fila, clave in enumerate(elegidos):
+        clave = cand.dice.sub(cand.dice.median()).abs().idxmin()        # cuadro típico, no el mejor
         k = idx.index[idx.clave == clave][0]
-        mu = post_proceso(predecir_unet(unet, imgs[k:k + 1])[0] > 0.5)
-        md = post_proceso(predecir_deeplab(deeplab, imgs[k:k + 1])[0] > 0.5)
-        paneles = [(imgs[k], f"Video {idx.video[k]}"), (gts[k], "Anotación del conjunto"),
-                   (mu, f"U-Net liviana · Dice {u.loc[clave, 'dice'] * 100:.1f} %"),
-                   (md, f"DeepLabv3 del artículo · Dice {ev[(ev.clave == clave) & ev.metodo.str.startswith('DeepLab')].dice.iloc[0] * 100:.1f} %")]
-        for c, (im, t) in enumerate(paneles):
-            ax = axes[fila, c]; ax.imshow(im, cmap="gray", vmin=0, vmax=255 if c == 0 else 1)
-            ax.set_title(t, fontsize=9, loc="left", fontweight="normal"); ax.set_xticks([]); ax.set_yticks([]); ax.grid(False)
-    fig.text(0.01, 0.005, "Cuadros de WAAM-ViD (Kim et al., 2025; Universidad de Cranfield, CC BY-NC-ND 4.0). "
-             "Se muestra un cuadro típico de cada video, no el mejor.", fontsize=7.5, color=INK2)
-    fig.tight_layout(rect=(0, 0.02, 1, 1)); fig.savefig(FIG / "ejemplos_segmentacion.png"); plt.close(fig)
+        m = post_proceso(predecir_unet(unet, imgs[k:k + 1])[0] > 0.5)
+        rgb = cv2.cvtColor(imgs[k], cv2.COLOR_GRAY2RGB)
+        cg, _ = cv2.findContours(gts[k].astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+        cp, _ = cv2.findContours(m.astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+        cv2.drawContours(rgb, cg, -1, (255, 255, 255), 1, cv2.LINE_AA)
+        cv2.drawContours(rgb, cp, -1, (244, 114, 48), 2, cv2.LINE_AA)
+        ax.imshow(rgb); ax.set_xticks([]); ax.set_yticks([]); ax.grid(False)
+        ax.set_title(f"Video {v} · {CORTO[CAMARA[v]]} · Dice {u.loc[clave, 'dice'] * 100:.0f}", fontsize=9,
+                     loc="left", fontweight="normal")
+    f = res["U-Net con destilación (final)"]; dl = res["DeepLabv3-ResNet50 (artículo)"]
+    titulo(fig, f"Contorno de la poza en {f['ms_por_cuadro']:.0f} ms por cuadro en CPU "
+                f"({dl['ms_por_cuadro'] / f['ms_por_cuadro']:.0f} veces más rápido que el modelo del artículo)")
+    fig.text(0.01, 0.01, "Naranja: red final. Blanco: anotación del conjunto. Cuadros típicos de cada video de prueba, no los mejores. "
+             "Imágenes WAAM-ViD (CC BY-NC-ND 4.0).", fontsize=7.5, color=TINTA2)
+    fig.tight_layout(rect=(0, 0.04, 1, 0.92)); fig.savefig(FIG / "04_decision_contornos.png"); plt.close(fig)
 
 
 def main():
     estilo(); FIG.mkdir(parents=True, exist_ok=True); torch.set_num_threads(2)
     res = json.load(open(OUT / "resumen_evaluacion.json", encoding="utf-8"))
-    fig_comparacion(res); fig_por_video(); fig_curva(); fig_ejemplos()
+    z, d = cuadros_sin_anotar()
+    fig_exploracion(z, d); fig_descriptivo(d); fig_modelo(res); fig_decision(res)
     print("figuras guardadas")
 
 

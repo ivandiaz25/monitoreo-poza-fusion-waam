@@ -2,7 +2,9 @@
 
 1. Clásico: reducción gamma + umbral de Otsu + post-proceso.
 2. DeepLabv3-ResNet50 del artículo (pesos publicados, entrada 256x256 como en evaluation.py).
-3. UNetLigera entrenada en este proyecto (entrada 128x160).
+3. UNetLigera entrenada solo con los cuadros anotados a mano (entrada 128x160).
+4. La misma red después de la destilación: ajuste fino con los cuadros anotados más 2.378 cuadros
+   que etiquetó el modelo del artículo, con aumentos amplios de escala, giro y fotometría.
 
 Todas las máscaras se comparan a 256x320 contra la anotación del conjunto de datos, con el mismo
 post-proceso (mayor región conexa + relleno) del cuaderno 02 de la metodología adaptada.
@@ -22,7 +24,7 @@ from .modelos import UNetLigera, deeplab_articulo
 
 H, W = 256, 320
 MEDIA, DESV = np.array([0.485, 0.456, 0.406]), np.array([0.229, 0.224, 0.225])
-VIDEOS_MONTAJE_NUEVO = [100, 110]   # montajes de cámara sin ningún video en entrenamiento
+VIDEOS_MONTAJE_NUEVO = [100, 110]   # montajes sin ninguna etiqueta manual (la destilación sí vio cuadros sin anotar de otros videos de esos montajes)
 
 
 def post_proceso(mask):
@@ -82,24 +84,34 @@ def predecir_unet(modelo, imgs):
     return np.stack([cv2.resize(pi, (W, H), interpolation=cv2.INTER_LINEAR) for pi in p])
 
 
-def tiempo_por_cuadro(fn, imgs, n=40):
+def tiempo_por_cuadro(fn, imgs, n=150, repeticiones=3):
+    """Milisegundos por cuadro, un cuadro a la vez: mediana de varias repeticiones para no depender del ruido."""
     fn(imgs[:2])                                   # calentamiento
-    t = time.perf_counter()
-    for i in range(n):
-        fn(imgs[i:i + 1])
-    return (time.perf_counter() - t) / n * 1000
+    medidas = []
+    for _ in range(repeticiones):
+        t = time.perf_counter()
+        for i in range(n):
+            fn(imgs[i:i + 1])
+        medidas.append((time.perf_counter() - t) / n * 1000)
+    return float(np.median(medidas))
 
 
-def main(nombre_unet="unet_ciclos1a5"):
+def cargar_unet(nombre):
+    m = UNetLigera(); m.load_state_dict(torch.load(MODELS / f"{nombre}.pt", map_location="cpu")); m.eval()
+    return m
+
+
+def main():
     torch.set_num_threads(2)
     imgs, gts, idx = leer_parte("Test", H, W)
     print(f"prueba: {len(imgs)} cuadros, videos {sorted(idx.video.unique())}", flush=True)
-    unet = UNetLigera(); unet.load_state_dict(torch.load(MODELS / f"{nombre_unet}.pt", map_location="cpu")); unet.eval()
+    unet0, unet1 = cargar_unet("unet_ciclos1a5"), cargar_unet("unet_destilada")
     deeplab = deeplab_articulo(MODELS.parent / "data" / "semantic_segmentation.pth")
     metodos = {
         "Umbral clásico (Otsu)": lambda b: np.stack([predecir_clasico(i) for i in b]),
         "DeepLabv3-ResNet50 (artículo)": lambda b: predecir_deeplab(deeplab, b),
-        "U-Net liviana (este proyecto)": lambda b: predecir_unet(unet, b),
+        "U-Net, solo etiquetas manuales": lambda b: predecir_unet(unet0, b),
+        "U-Net con destilación (final)": lambda b: predecir_unet(unet1, b),
     }
     filas, tiempos = [], {}
     for nombre, fn in metodos.items():
@@ -141,4 +153,4 @@ def main(nombre_unet="unet_ciclos1a5"):
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:])
+    main()

@@ -10,7 +10,7 @@
     "error_largo_mediano_pct": 31.6
   },
   "DeepLabv3-ResNet50 (artículo)": {
-    "ms_por_cuadro": 240.0,
+    "ms_por_cuadro": 220.3,
     "dice_mediana": 95.59,
     "dice_media": 93.27,
     "iou_media": 88.53,
@@ -19,14 +19,24 @@
     "error_ancho_mediano_pct": 3.5,
     "error_largo_mediano_pct": 1.4
   },
-  "U-Net liviana (este proyecto)": {
-    "ms_por_cuadro": 14.5,
+  "U-Net, solo etiquetas manuales": {
+    "ms_por_cuadro": 13.7,
     "dice_mediana": 95.19,
     "dice_media": 91.2,
     "iou_media": 85.57,
     "dice_mediana_montajes_vistos": 95.45,
     "dice_mediana_montajes_nuevos": 75.89,
     "error_ancho_mediano_pct": 4.1,
+    "error_largo_mediano_pct": 1.2
+  },
+  "U-Net con destilación (final)": {
+    "ms_por_cuadro": 13.5,
+    "dice_mediana": 95.76,
+    "dice_media": 93.93,
+    "iou_media": 89.34,
+    "dice_mediana_montajes_vistos": 96.03,
+    "dice_mediana_montajes_nuevos": 90.49,
+    "error_ancho_mediano_pct": 3.2,
     "error_largo_mediano_pct": 1.2
   }
 }

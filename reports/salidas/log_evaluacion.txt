@@ -1,10 +1,13 @@
 prueba: 1650 cuadros, videos [np.int64(5), np.int64(15), np.int64(25), np.int64(35), np.int64(45), np.int64(90), np.int64(100), np.int64(110)]
 Umbral clásico (Otsu): 0.1 ms por cuadro
   listo
-DeepLabv3-ResNet50 (artículo): 240.0 ms por cuadro
+DeepLabv3-ResNet50 (artículo): 220.3 ms por cuadro
   listo
-U-Net liviana (este proyecto): 14.5 ms por cuadro
+U-Net, solo etiquetas manuales: 19.0 ms por cuadro
+  listo
+U-Net con destilación (final): 13.9 ms por cuadro
   listo
 Umbral clásico (Otsu) {'ms_por_cuadro': 0.1, 'dice_mediana': np.float64(32.79), 'dice_media': np.float64(29.95), 'iou_media': np.float64(18.52), 'dice_mediana_montajes_vistos': np.float64(34.76), 'dice_mediana_montajes_nuevos': np.float64(2.13), 'error_ancho_mediano_pct': np.float64(151.9), 'error_largo_mediano_pct': np.float64(31.6)}
-DeepLabv3-ResNet50 (artículo) {'ms_por_cuadro': 240.0, 'dice_mediana': np.float64(95.59), 'dice_media': np.float64(93.27), 'iou_media': np.float64(88.53), 'dice_mediana_montajes_vistos': np.float64(95.83), 'dice_mediana_montajes_nuevos': np.float64(87.68), 'error_ancho_mediano_pct': np.float64(3.5), 'error_largo_mediano_pct': np.float64(1.4)}
-U-Net liviana (este proyecto) {'ms_por_cuadro': 14.5, 'dice_mediana': np.float64(95.19), 'dice_media': np.float64(91.2), 'iou_media': np.float64(85.57), 'dice_mediana_montajes_vistos': np.float64(95.45), 'dice_mediana_montajes_nuevos': np.float64(75.89), 'error_ancho_mediano_pct': np.float64(4.1), 'error_largo_mediano_pct': np.float64(1.2)}
+DeepLabv3-ResNet50 (artículo) {'ms_por_cuadro': 220.3, 'dice_mediana': np.float64(95.59), 'dice_media': np.float64(93.27), 'iou_media': np.float64(88.53), 'dice_mediana_montajes_vistos': np.float64(95.83), 'dice_mediana_montajes_nuevos': np.float64(87.68), 'error_ancho_mediano_pct': np.float64(3.5), 'error_largo_mediano_pct': np.float64(1.4)}
+U-Net, solo etiquetas manuales {'ms_por_cuadro': 19.0, 'dice_mediana': np.float64(95.19), 'dice_media': np.float64(91.2), 'iou_media': np.float64(85.57), 'dice_mediana_montajes_vistos': np.float64(95.45), 'dice_mediana_montajes_nuevos': np.float64(75.89), 'error_ancho_mediano_pct': np.float64(4.1), 'error_largo_mediano_pct': np.float64(1.2)}
+U-Net con destilación (final) {'ms_por_cuadro': 13.9, 'dice_mediana': np.float64(95.76), 'dice_media': np.float64(93.93), 'iou_media': np.float64(89.34), 'dice_mediana_montajes_vistos': np.float64(96.03), 'dice_mediana_montajes_nuevos': np.float64(90.49), 'error_ancho_mediano_pct': np.float64(3.2), 'error_largo_mediano_pct': np.float64(1.2)}

@@ -7,7 +7,7 @@ from .config import ALTO, ANCHO, MODELS
 from .modelos import UNetLigera
 
 if __name__ == "__main__":
-    m = UNetLigera(); m.load_state_dict(torch.load(MODELS / "unet_ciclos1a5.pt", map_location="cpu")); m.eval()
+    m = UNetLigera(); m.load_state_dict(torch.load(MODELS / "unet_destilada.pt", map_location="cpu")); m.eval()
     x = torch.randn(1, 1, ALTO, ANCHO)
     ruta = MODELS / "unet_poza.onnx"
     torch.onnx.export(m, x, ruta, input_names=["imagen"], output_names=["logits"],
